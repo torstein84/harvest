@@ -131,7 +131,6 @@ if ( process.env.MAINNET_FORK ) {
         await _underlying.approve(_vault.address, _amount, { from: _farmer });
         await _vault.deposit(_amount, { from: _farmer });
         assert.equal(_amount, await vault.balanceOf(_farmer));
-        assert.equal(_amount, await vault.getContributions(_farmer));
       }
 
       it("A farmer investing underlying", async function () {
