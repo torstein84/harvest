@@ -15,6 +15,7 @@ if ( process.env.MAINNET_E2E ) {
   const Vault = artifacts.require("Vault");
   const Storage = artifacts.require("Storage");
   const FeeRewardForwarder = artifacts.require("FeeRewardForwarder");
+  const makeVault = require("./make-vault.js");
 
   // UX improver
   const DepositHelper = artifacts.require("DepositHelper");
@@ -37,9 +38,7 @@ if ( process.env.MAINNET_E2E ) {
 
   BigNumber.config({DECIMAL_PLACES: 0});
 
-  // Some contracts used in the E2E test are not finalized and currently not present in the repo
-  // so the test is disabled
-  contract.skip("Mainnet End-to-end test", function(accounts){
+  contract("Mainnet End-to-end test", function(accounts){
     describe("basic settings", function (){
 
       // external contracts
@@ -124,7 +123,7 @@ if ( process.env.MAINNET_E2E ) {
 
       async function setupInternalYcrvVault() {
         // set up the ycrvVault with 98% investment
-        ycrvInternalVault = await Vault.new(storage.address, ycrv.address, 98, 100, {
+        ycrvInternalVault = await makeVault(storage.address, ycrv.address, 98, 100, {
           from: governance,
         });
 
@@ -139,7 +138,7 @@ if ( process.env.MAINNET_E2E ) {
 
       async function setupDaiVault() {
         // dai Vault
-        daiVault = await Vault.new(storage.address, dai.address, 90, 100, {
+        daiVault = await makeVault(storage.address, dai.address, 90, 100, {
           from: governance,
         });
 
@@ -156,7 +155,7 @@ if ( process.env.MAINNET_E2E ) {
 
       async function setupUSDCVault() {
         // usdc Vault
-        usdcVault = await Vault.new(storage.address, usdc.address, 90, 100, {
+        usdcVault = await makeVault(storage.address, usdc.address, 90, 100, {
           from: governance,
         });
 
@@ -173,7 +172,7 @@ if ( process.env.MAINNET_E2E ) {
 
       async function setupYcrvVault() {
         // ycrv Vault SNX
-        ycrvVault = await Vault.new(storage.address, ycrv.address, 100, 100, {from: governance});
+        ycrvVault = await makeVault(storage.address, ycrv.address, 100, 100, {from: governance});
 
         ycrvSNXStrategy = await SNXRewardStrategy.new(
           storage.address,
