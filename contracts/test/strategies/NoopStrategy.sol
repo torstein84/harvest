@@ -56,14 +56,18 @@ contract NoopStrategy is IStrategy, Controllable {
   * Cashes everything out and withdraws to the vault
   */
   function withdrawAllToVault() external onlyVault {
-    underlying.safeTransfer(address(vault), underlying.balanceOf(address(this)));
+    if (underlying.balanceOf(address(this)) > 0) {
+      underlying.safeTransfer(address(vault), underlying.balanceOf(address(this)));
+    }
   }
 
   /*
   * Cashes some amount out and withdraws to the vault
   */
-  function withdrawToVault(uint256 amountWei) external onlyVault {
-    underlying.safeTransfer(address(vault), amountWei);
+  function withdrawToVault(uint256 amount) external onlyVault {
+    if (amount > 0) {
+      underlying.safeTransfer(address(vault), amount);
+    }
   }
 
   /*

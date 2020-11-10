@@ -73,9 +73,6 @@ contract CRVStrategyYCRV is IStrategy, ProfitNotifier {
   ProfitNotifier(_storage, _dai) public {
     require(IVault(_vault).underlying() == _underlying, "vault does not support yCRV");
     vault = _vault;
-    // set these tokens to be not salvageable
-    unsalvagableTokens[underlying] = true;
-    unsalvagableTokens[crv] = true;
     underlying = _underlying;
     pool = _gauge;
     mintr = _mintr;
@@ -86,6 +83,9 @@ contract CRVStrategyYCRV is IStrategy, ProfitNotifier {
     yDai = _yDai;
     uni = _uniswap;
     uniswap_CRV2DAI = [crv, weth, dai];
+    // set these tokens to be not salvageable
+    unsalvagableTokens[underlying] = true;
+    unsalvagableTokens[crv] = true;
   }
 
   function depositArbCheck() public view returns(bool) {
