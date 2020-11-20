@@ -20,6 +20,8 @@ contract NoopStrategy is IStrategy, Controllable {
   // These tokens cannot be claimed by the controller
   mapping(address => bool) public unsalvagableTokens;
 
+  bool public withdrawAllCalled = false;
+
   constructor(address _storage, address _underlying, address _vault) public
   Controllable(_storage) {
     require(_underlying != address(0), "_underlying cannot be empty");
@@ -49,13 +51,13 @@ contract NoopStrategy is IStrategy, Controllable {
   * Invests all tokens that were accumulated so far
   */
   function investAllUnderlying() public {
-    // a no-op
   }
 
   /*
   * Cashes everything out and withdraws to the vault
   */
   function withdrawAllToVault() external onlyVault {
+    withdrawAllCalled = true;
     if (underlying.balanceOf(address(this)) > 0) {
       underlying.safeTransfer(address(vault), underlying.balanceOf(address(this)));
     }

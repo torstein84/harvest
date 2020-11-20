@@ -191,11 +191,19 @@ contract CRVStrategyWRenBTC is IStrategy, ProfitNotifier {
   * Curve protocol pool. If the amount requested cannot be obtained, the method will get as much
   * as we have.
   */
-  function withdrawToVault(uint256 amountWbtc) external restricted {
+  function withdrawToVault(uint256 amountWbtc, uint256 correspondingShares, uint256 totalShares) external restricted {
     // withdraw all from gauge
     Gauge(gauge).withdraw(Gauge(gauge).balanceOf(address(this)));
-    // convert the mix to WBTC, but get at most amountWbtc
-    mixToWBTC(amountWbtc);
+
+    // calculate the mix token proportion
+    uint256 mixTokenBalance = IERC20(mixToken).balanceOf(address(this));
+    uint256 mixTokenToConvert = mixTokenBalance.mul(correspondingShares).div(totalShares);
+
+    // convert the mix to WBTC, but get wbtc
+    IERC20(mixToken).safeApprove(curve, 0);
+    IERC20(mixToken).safeApprove(curve, mixTokenToConvert);
+    ICurveFiWbtc(curve).remove_liquidity_one_coin(mixTokenToConvert, int128(tokenIndex), 0);
+
     // we can transfer the asset to the vault
     uint256 actualBalance = IERC20(wbtc).balanceOf(address(this));
     if (actualBalance > 0) {
